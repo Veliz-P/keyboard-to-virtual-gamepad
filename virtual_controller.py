@@ -55,6 +55,8 @@ class GamepadMapper:
             bustype=0x03,
         )
         self.keys_pressed: set[int] = set()
+        self.hat_x : int = 0
+        self.hat_y : int = 0
     
     def update_left_stick_x(self):
         AXIS_MAX = 32767
@@ -78,8 +80,34 @@ class GamepadMapper:
         self.update_left_stick_x()
         self.update_left_stick_y()
         self.virtual_gamepad.syn()
-
+    
+    def update_dpad(self):
+        self.virtual_gamepad.write(
+            ecodes.EV_ABS,
+            ecodes.ABS_HAT0X,
+            self.hat_x
+        )
+        self.virtual_gamepad.write(
+            ecodes.EV_ABS,
+            ecodes.ABS_HAT0Y,
+            self.hat_y
+        )
+        self.virtual_gamepad.syn()
+    
     def map_key(self, code: int, value: int):
+        # DPad
+        if code in (ecodes.KEY_LEFT, ecodes.KEY_RIGHT, ecodes.KEY_UP, ecodes.KEY_DOWN):
+            match code:
+                case ecodes.KEY_LEFT:
+                    self.hat_x  = -1 if value else 0
+                case ecodes.KEY_RIGHT:
+                    self.hat_x = 1 if value else 0
+                case ecodes.KEY_UP: 
+                    self.hat_y = -1 if value else 0
+                case ecodes.KEY_DOWN:
+                    self.hat_y = 1 if value else 0 
+            self.update_dpad()
+            return
         # Left Stick
         if code in (ecodes.KEY_W, ecodes.KEY_A, ecodes.KEY_S, ecodes.KEY_D):
             if value == 1:

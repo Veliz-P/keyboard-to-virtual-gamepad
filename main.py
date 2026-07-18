@@ -2,7 +2,7 @@ import asyncio
 from evdev import ecodes, InputDevice
 from virtual_controller import GamepadMapper
 
-KEYBOARD_PATH = '/dev/input/event5'
+KEYBOARD_PATH = '/dev/input/event23'
 keyboard = InputDevice(KEYBOARD_PATH)
 keyboard.grab() #prevent other programs from receiving events from this device
 gamepad_mapper = GamepadMapper("Virtual Gamepad")
