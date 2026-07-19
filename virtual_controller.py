@@ -64,8 +64,8 @@ class GamepadMapper:
             - (ecodes.KEY_A in self.left_joystick_keys_pressed)
         )
         y = (
-            (ecodes.KEY_S in self.keys_pressed)
-            - (ecodes.KEY_W in self.keys_pressed)
+            (ecodes.KEY_S in self.left_joystick_keys_pressed)
+            - (ecodes.KEY_W in self.left_joystick_keys_pressed)
         )
         self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_Y, y * AXIS_MAX)
         self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_X, x * AXIS_MAX)

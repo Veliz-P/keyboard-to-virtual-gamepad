@@ -1,10 +1,9 @@
 import asyncio
 from evdev import ecodes, InputDevice
 from virtual_controller import GamepadMapper
+from keyboard_picker import KeyboardPicker
 
-KEYBOARD_PATH = '/dev/input/event23'
-keyboard = InputDevice(KEYBOARD_PATH)
-keyboard.grab() #prevent other programs from receiving events from this device
+keyboard_picker = KeyboardPicker()
 gamepad_mapper = GamepadMapper("Virtual Gamepad")
 
 async def listen_keyboard(dev: InputDevice):
@@ -16,6 +15,8 @@ async def listen_keyboard(dev: InputDevice):
         gamepad_mapper.map_key(ev.code, ev.value)
             
 def main():
+    keyboard = keyboard_picker.pick_keyboard()
+    keyboard.grab() #prevent other programs from receiving events from this device
     asyncio.run(listen_keyboard(keyboard))
 
 if __name__ == "__main__":
