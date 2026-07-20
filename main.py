@@ -2,6 +2,7 @@ import asyncio
 from evdev import ecodes, InputDevice
 from virtual_controller import GamepadMapper
 from keyboard_picker import KeyboardPicker
+import time
 
 keyboard_picker = KeyboardPicker()
 gamepad_mapper = GamepadMapper("Virtual Gamepad")
@@ -16,6 +17,11 @@ async def listen_keyboard(dev: InputDevice):
             
 def main():
     keyboard = keyboard_picker.pick_keyboard()
+    while True:
+        if not keyboard.active_keys():
+            break
+        print("Don't press any key from the selected keyboard until the app finishes the configuration.")
+        time.sleep(0.1)
     keyboard.grab() #prevent other programs from receiving events from this device
     asyncio.run(listen_keyboard(keyboard))
 
