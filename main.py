@@ -27,6 +27,10 @@ def main():
 
 if __name__ == "__main__":
     print('Starting keyboard listener...')
-    main()
-    print('Keyboard listener stopped.')
+    try:
+        main()
+    except KeyboardInterrupt: 
+        print('\nProgram interrupted.')
+    except Exception as e:
+        print("ERROR: ", e)
 
