@@ -44,6 +44,9 @@ default_capabilities = {
     ],
 }
 
+DPAD_KEYS = {ecodes.KEY_LEFT, ecodes.KEY_RIGHT, ecodes.KEY_UP, ecodes.KEY_DOWN}
+LEFT_STICK_KEYS = {ecodes.KEY_W, ecodes.KEY_A, ecodes.KEY_S, ecodes.KEY_D}
+
 class GamepadMapper:
     def __init__(self, name="Virtual Gamepad"):
         self.virtual_gamepad = UInput(
@@ -54,57 +57,51 @@ class GamepadMapper:
             version=0x0110,
             bustype=0x03,
         )
-        self.left_joystick_keys_pressed: set[int] = set()
-        self.dpad_keys_pressed: set[int] = set()
+        self.keys_pressed : set[int] = set()
     
     def update_left_stick(self):
-        AXIS_MAX = 32767
         x = (
-            (ecodes.KEY_D in self.left_joystick_keys_pressed)
-            - (ecodes.KEY_A in self.left_joystick_keys_pressed)
+            (ecodes.KEY_D in self.keys_pressed)
+            - (ecodes.KEY_A in self.keys_pressed)
         )
         y = (
-            (ecodes.KEY_S in self.left_joystick_keys_pressed)
-            - (ecodes.KEY_W in self.left_joystick_keys_pressed)
+            (ecodes.KEY_S in self.keys_pressed)
+            - (ecodes.KEY_W in self.keys_pressed)
         )
-        self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_Y, y * AXIS_MAX)
-        self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_X, x * AXIS_MAX)
+        self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_Y, y * AXIS.max)
+        self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_X, x * AXIS.max)
         self.virtual_gamepad.syn()
     
     def update_dpad(self):
         hat_x = (
-            (ecodes.KEY_RIGHT in self.dpad_keys_pressed)
-            - (ecodes.KEY_LEFT in self.dpad_keys_pressed)
+            (ecodes.KEY_RIGHT in self.keys_pressed)
+            - (ecodes.KEY_LEFT in self.keys_pressed)
         )
         hat_y = (
-            (ecodes.KEY_DOWN in self.dpad_keys_pressed)
-            - (ecodes.KEY_UP in self.dpad_keys_pressed)
+            (ecodes.KEY_DOWN in self.keys_pressed)
+            - (ecodes.KEY_UP in self.keys_pressed)
         )
         self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_HAT0X, hat_x)
         self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_HAT0Y, hat_y)
         self.virtual_gamepad.syn()
     
     def map_key(self, code: int, value: int):
-        # DPad
-        if code in (ecodes.KEY_LEFT, ecodes.KEY_RIGHT, ecodes.KEY_UP, ecodes.KEY_DOWN):
+        #Dpad and Left Stick 
+        if code in DPAD_KEYS | LEFT_STICK_KEYS:
             if value == 1:
-                self.dpad_keys_pressed.add(code)
+                self.keys_pressed.add(code)
             elif value == 0:
-                self.dpad_keys_pressed.discard(code)
+                self.keys_pressed.discard(code)
             else: 
                 return
-            self.update_dpad()
+            
+            if code in DPAD_KEYS:
+                self.update_dpad()
+
+            if code in LEFT_STICK_KEYS:
+                self.update_left_stick()
             return
-        # Left Stick
-        if code in (ecodes.KEY_W, ecodes.KEY_A, ecodes.KEY_S, ecodes.KEY_D):
-            if value == 1:
-                self.left_joystick_keys_pressed.add(code)
-            elif value == 0:
-                self.left_joystick_keys_pressed.discard(code)
-            else:
-                return
-            self.update_left_stick()
-            return
+        
         mapped_key_code : int
         match code:
             # Face Buttons
@@ -119,7 +116,7 @@ class GamepadMapper:
             # Start / Select
             case ecodes.KEY_ENTER:
                 mapped_key_code = ecodes.BTN_START
-            case ecodes.KEY_BACKSPACE:
+            case ecodes.KEY_SPACE:
                 mapped_key_code = ecodes.BTN_SELECT
             # L1 / R1
             case ecodes.KEY_Q:
@@ -133,5 +130,6 @@ class GamepadMapper:
                 mapped_key_code = ecodes.BTN_TR2
             case _:
                 return
+
         self.virtual_gamepad.write(ecodes.EV_KEY, mapped_key_code, value)
         self.virtual_gamepad.syn()
