@@ -46,6 +46,7 @@ default_capabilities = {
 
 DPAD_KEYS = {ecodes.KEY_LEFT, ecodes.KEY_RIGHT, ecodes.KEY_UP, ecodes.KEY_DOWN}
 LEFT_STICK_KEYS = {ecodes.KEY_W, ecodes.KEY_A, ecodes.KEY_S, ecodes.KEY_D}
+RIGHT_STICK_KEYS = {ecodes.KEY_T, ecodes.KEY_F, ecodes.KEY_G, ecodes.KEY_H}
 
 class GamepadMapper:
     def __init__(self, name="Virtual Gamepad"):
@@ -71,6 +72,19 @@ class GamepadMapper:
         self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_Y, y * AXIS.max)
         self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_X, x * AXIS.max)
         self.virtual_gamepad.syn()
+        
+    def update_right_stick(self):
+        x = (
+            (ecodes.KEY_H in self.keys_pressed)
+            - (ecodes.KEY_F in self.keys_pressed)
+        )
+        y = (
+            (ecodes.KEY_G in self.keys_pressed)
+            - (ecodes.KEY_T in self.keys_pressed)
+        )
+        self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_RY, y * AXIS.max)
+        self.virtual_gamepad.write(ecodes.EV_ABS, ecodes.ABS_RX, x * AXIS.max)
+        self.virtual_gamepad.syn()
     
     def update_dpad(self):
         hat_x = (
@@ -87,7 +101,7 @@ class GamepadMapper:
     
     def map_key(self, code: int, value: int):
         #Dpad and Left Stick 
-        if code in DPAD_KEYS | LEFT_STICK_KEYS:
+        if code in DPAD_KEYS | LEFT_STICK_KEYS | RIGHT_STICK_KEYS:
             if value == 1:
                 self.keys_pressed.add(code)
             elif value == 0:
@@ -100,6 +114,9 @@ class GamepadMapper:
 
             if code in LEFT_STICK_KEYS:
                 self.update_left_stick()
+                
+            if code in RIGHT_STICK_KEYS:
+                self.update_right_stick()
             return
         
         mapped_key_code : int
